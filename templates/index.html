@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Kalkulator Delta</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    <style>
+        body { background-color: #f8f9fa; min-height: 100vh; padding-top: 40px; }
+
+        /* Stylizowanie równego wiersza równania kwadratowego */
+        .rownanie-wiersz { display: flex; justify-content: center; align-items: flex-start; gap: 8px; margin: 35px 0; }
+        .kontener-input { width: 110px; }
+        .kontener-input input { text-align: center; font-size: 1.4rem; font-weight: bold; height: 3.2rem; border-radius: 6px; }
+        .znak-matma { font-size: 1.8rem; font-weight: bold; color: #2c3e50; line-height: 3.2rem; font-family: 'Times New Roman', Times, serif; }
+        .tekst-bledu { color: #f14668; font-size: 0.8rem; font-weight: 600; text-align: center; margin-top: 4px; }
+
+        /* Perfekcyjna, renderowana struktura ułamka */
+        .struktura-ulamka { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; padding: 0 6px; font-family: serif; font-size: 1.3rem; }
+        .gora-ulamka { border-bottom: 2px solid #2c3e50; text-align: center; width: 100%; padding-bottom: 2px; display: flex; justify-content: center; align-items: center; }
+        .dol-ulamka { text-align: center; width: 100%; padding-top: 2px; }
+
+        /* Daszek pierwiastka idealnie dopasowany w HTML */
+        .ramka-pierwiastka { border-top: 2px solid #2c3e50; padding: 0 4px; margin-left: -1px; margin-top: -1px; display: inline-block; }
+        .symbol-v { font-size: 1.4rem; font-weight: 300; margin-right: -2px; }
+
+        .wiersz-zapisu { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 25px; font-size: 1.3rem; color: #2c3e50; }
+        .wynik-wyrozniony { background-color: #ebfffc; color: #00947e; padding: 4px 12px; border-radius: 4px; font-weight: bold; font-size: 1.4rem; margin-left: auto;}
+    </style>
+</head>
+<body>
+    <section class="section">
+        <div class="container" style="max-width: 700px;">
+            <div class="box p-6" style="border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+                <h1 class="title is-3 has-text-centered mb-5" style="color: #2c3e50;">Edukacyjny Kalkulator Równań</h1>
+
+                <form method="POST">
+                    <div class="rownanie-wiersz">
+                        <div class="kontener-input">
+                            <input class="input {% if bledy_pol.a %}is-danger{% endif %}" type="text" name="a" placeholder="a" value="{{ pola.a }}">
+                            {% if bledy_pol.a %}<div class="tekst-bledu">{{ bledy_pol.a }}</div>{% endif %}
+                        </div>
+                        <div class="znak-matma">x² +</div>
+
+                        <div class="kontener-input">
+                            <input class="input {% if bledy_pol.b %}is-danger{% endif %}" type="text" name="b" placeholder="b" value="{{ pola.b }}">
+                            {% if bledy_pol.b %}<div class="tekst-bledu">{{ bledy_pol.b }}</div>{% endif %}
+                        </div>
+                        <div class="znak-matma">x +</div>
+
+                        <div class="kontener-input">
+                            <input class="input {% if bledy_pol.c %}is-danger{% endif %}" type="text" name="c" placeholder="c" value="{{ pola.c }}">
+                            {% if bledy_pol.c %}<div class="tekst-bledu">{{ bledy_pol.c }}</div>{% endif %}
+                        </div>
+                        <div class="znak-matma">= 0</div>
+                    </div>
+
+                    <button type="submit" class="button is-primary is-fullwidth is-medium" style="font-weight: 600;">Oblicz krok po kroku</button>
+                </form>
+            </div>
+
+            {% if wynik %}
+            <div class="box p-5" style="border-radius: 12px; border-left: 5px solid #00d1b2;">
+                <h2 class="title is-4 mb-5" style="color: #2c3e50;">Analityczne rozwiązanie krok po kroku:</h2>
+
+                <div class="content">
+                    <h3 class="title is-5 mb-3" style="color: #4a4a4a;">Krok 1. Obliczenie wyróżnika (Delty)</h3>
+                    <div class="wiersz-zapisu">
+                        <span>Δ = b² - 4ac = ({{ wynik.b }})² - 4 · ({{ wynik.a }}) · ({{ wynik.c }}) = </span>
+                        <span class="wynik-wyrozniony">Δ = {{ wynik.delta }}</span>
+                    </div>
+
+                    <hr class="my-5" style="background-color: #ededed;">
+
+                    <h3 class="title is-5 mb-3" style="color: #4a4a4a;">Krok 2. Wyznaczenie miejsc zerowych</h3>
+                    {% if wynik.typ == 'dodatnia' %}
+                        <div class="notification is-success is-light py-2 px-4 mb-4">Wyróżnik Δ > 0. Równanie posiada dwa rozwiązania rzeczywiste:</div>
+
+                        <div class="wiersz-zapisu">
+                            <span><strong>x₁</strong> = </span>
+                            <div class="struktura-ulamka">
+                                <div class="gora-ulamka">-b - <span class="symbol-v">√</span><span class="ramka-pierwiastka">Δ</span></div>
+                                <div class="dol-ulamka">2a</div>
+                            </div>
+                            <span> = </span>
+                            <div class="struktura-ulamka">
+                                <div class="gora-ulamka">-({{ wynik.b }}) - <span class="symbol-v">√</span><span class="ramka-pierwiastka">{{ wynik.delta }}</span></div>
+                                <div class="dol-ulamka">2 · {{ wynik.a }}</div>
+                            </div>
+                            <span class="wynik-wyrozniony">x₁ = {{ wynik.x1 }}</span>
+                        </div>
+
+                        <div class="wiersz-zapisu mt-4">
+                            <span><strong>x₂</strong> = </span>
+                            <div class="struktura-ulamka">
+                                <div class="gora-ulamka">-b + <span class="symbol-v">√</span><span class="ramka-pierwiastka">Δ</span></div>
+                                <div class="dol-ulamka">2a</div>
+                            </div>
+                            <span> = </span>
+                            <div class="struktura-ulamka">
+                                <div class="gora-ulamka">-({{ wynik.b }}) + <span class="symbol-v">√</span><span class="ramka-pierwiastka">{{ wynik.delta }}</span></div>
+                                <div class="dol-ulamka">2 · {{ wynik.a }}</div>
+                            </div>
+                            <span class="wynik-wyrozniony">x₂ = {{ wynik.x2 }}</span>
+                        </div>
+
+                    {% elif wynik.typ == 'zero' %}
+                        <div class="notification is-warning is-light py-2 px-4 mb-4">Wyróżnik Δ = 0. Równanie posiada jedno podwójne rozwiązanie:</div>
+                        <div class="wiersz-zapisu">
+                            <span><strong>x₀</strong> = </span>
+                            <div class="struktura-ulamka">
+                                <div class="gora-ulamka">-b</div>
+                                <div class="dol-ulamka">2a</div>
+                            </div>
+                            <span> = </span>
+                            <div class="struktura-ulamka">
+                                <div class="gora-ulamka">-({{ wynik.b }})</div>
+                                <div class="dol-ulamka">2 · {{ wynik.a }}</div>
+                            </div>
+                            <span class="wynik-wyrozniony" style="background-color: #fffbeb; color: #b45309;">x₀ = {{ wynik.x0 }}</span>
+                        </div>
+                    {% else %}
+                        <div class="notification is-danger is-light">
+                            Wyróżnik <strong>Δ < 0</strong>. Brak rozwiązań w zbiorze liczb rzeczywistych.
+                        </div>
+                    {% endif %}
+                </div>
+                <a href="/" class="button is-light is-fullwidth mt-5" style="font-weight: 500;">Wyczyść i zacznij od nowa</a>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+</body>
+</html>
